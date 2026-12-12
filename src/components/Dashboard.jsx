@@ -19,9 +19,10 @@ export default function Dashboard() {
 
     setLoading(true);
     try {
-      const API_URL =
-        import.meta.env.VITE_API_URL ||
-        'https://railway.app';
+     const API_URL =
+  import.meta.env.VITE_API_URL ||
+  'https://railway.app';
+
 
       const response = await fetch(`${API_URL}/save`, {
         method: 'POST',
