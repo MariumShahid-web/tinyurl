@@ -11,20 +11,51 @@ export default function Dashboard() {
   const [longUrl, setLongUrl] = useState('');
   const [alias, setAlias] = useState('');
   const [createdLinks, setCreatedLinks] = useState([]);
+  const [loading, setLoading] = useState(false);
 
-  const handleShortenSubmit = (e) => {
+  const handleShortenSubmit = async (e) => {
     e.preventDefault();
     if (!longUrl) return;
 
-    const newLink = {
-      id: Date.now(),
-      originalUrl: longUrl,
-      shortenedUrl: `://tinyurl.com{alias || Math.random().toString(36).substring(2, 7)}`
-    };
+    setLoading(true);
+    try {
+const response = await fetch('http://localhost:5050/save', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          longUrl,
+          alias,
+        }),
+      });
 
-    setCreatedLinks([newLink, ...createdLinks]);
-    setLongUrl('');
-    setAlias('');
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data.message || 'Failed to shorten URL');
+        return;
+      }
+
+      // Matches data.shortId (or nested data.newUrl.shortId / data.url.shortId)
+const fullShortUrl = data.shortURL;
+
+
+      const newLink = {
+        id: Date.now(),
+        originalUrl: longUrl,
+        shortenedUrl: fullShortUrl,
+      };
+
+      setCreatedLinks([newLink, ...createdLinks]);
+      setLongUrl('');
+      setAlias('');
+    } catch (error) {
+      console.error('Error connecting to backend:', error);
+      alert('Server error. Make sure the backend is running.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -54,11 +85,8 @@ export default function Dashboard() {
             <div className="bg-[#FFFFFF] text-slate-900 rounded-2xl p-6 shadow-2xl space-y-5 max-w-lg w-full mx-auto lg:mr-0 border border-slate-100">
               
               <div className="flex border-b border-slate-200 pb-3 text-[13px] font-bold text-slate-700">
-                <span className="border-b-2 border-indigo-600 pb-3 px-3 cursor-pointer text-slate-900">
+                <span className="border-b-2 border-indigo-600 pb-3 px-3 text-slate-900">
                   🔗 Shorten a Link
-                </span>
-                <span className="text-slate-400 pb-3 px-4 cursor-pointer hover:text-slate-600 transition-colors">
-                  📱 Generate QR Code
                 </span>
               </div>
 
@@ -105,9 +133,10 @@ export default function Dashboard() {
                 <div className="pt-2">
                   <button 
                     type="submit"
-                    className="w-full bg-[#15803D] hover:bg-[#166534] text-white font-bold text-[14px] py-3.5 rounded-lg transition-colors uppercase tracking-wider shadow-md"
+                    disabled={loading}
+                    className="w-full bg-[#15803D] hover:bg-[#166534] disabled:opacity-60 text-white font-bold text-[14px] py-3.5 rounded-lg transition-colors uppercase tracking-wider shadow-md"
                   >
-                    Shorten Link
+                    {loading ? 'Shortening...' : 'Shorten Link'}
                   </button>
                 </div>
 
@@ -137,7 +166,14 @@ export default function Dashboard() {
                 {createdLinks.map((link) => (
                   <div key={link.id} className="bg-slate-900 border border-slate-800 p-4 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-2 shadow-md">
                     <div>
-                      <span className="text-cyan-400 font-bold text-sm block">{link.shortenedUrl}</span>
+                      <a
+                        href={link.shortenedUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-cyan-400 hover:underline font-bold text-sm block"
+                      >
+                        {link.shortenedUrl}
+                      </a>
                       <span className="text-slate-400 block truncate max-w-md mt-0.5">{link.originalUrl}</span>
                     </div>
                     <button 
@@ -156,6 +192,7 @@ export default function Dashboard() {
           </div>
         </div>
       </div>
+
 
       <FeaturesGrid />
       <InfoBanner />
