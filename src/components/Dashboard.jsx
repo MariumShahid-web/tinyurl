@@ -19,7 +19,11 @@ export default function Dashboard() {
 
     setLoading(true);
     try {
-const response = await fetch('http://localhost:5050/save', {
+      const API_URL =
+        import.meta.env.VITE_API_URL ||
+        'https://railway.app';
+
+      const response = await fetch(`${API_URL}/save`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -37,9 +41,7 @@ const response = await fetch('http://localhost:5050/save', {
         return;
       }
 
-      // Matches data.shortId (or nested data.newUrl.shortId / data.url.shortId)
-const fullShortUrl = data.shortURL;
-
+      const fullShortUrl = data.shortURL;
 
       const newLink = {
         id: Date.now(),
@@ -57,6 +59,7 @@ const fullShortUrl = data.shortURL;
       setLoading(false);
     }
   };
+
 
   return (
     <>
