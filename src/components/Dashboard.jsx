@@ -19,9 +19,10 @@ export default function Dashboard() {
 
     setLoading(true);
     try {
-     const API_URL =
+    const API_URL =
   import.meta.env.VITE_API_URL ||
-  'https://railway.app';
+  'https://' + 'tinyurlserver-production-4f49aa32.up.railway.app';
+
 
 
       const response = await fetch(`${API_URL}/save`, {
